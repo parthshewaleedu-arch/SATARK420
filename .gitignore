@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Database & uploads (generated at runtime)
+data/
+
+# OS files
+.DS_Store
+Thumbs.db

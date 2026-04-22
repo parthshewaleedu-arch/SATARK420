@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Identity - SecureID</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="verify-page">
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="/" class="logo">
+                <span class="logo-icon">🛡️</span>
+                <span class="logo-text">Secure<span class="logo-accent">ID</span></span>
+            </a>
+            <span class="nav-badge-verify">🔍 Verification Portal</span>
+        </div>
+    </header>
+
+    <section class="verify-section">
+        <div class="verify-card">
+            <% if (stage==='error' ) { %>
+                <div class="verify-stage">
+                    <div class="verify-icon verify-icon-error">❌</div>
+                    <h1>Verification <span class="gradient-text">Failed</span></h1>
+                    <p class="verify-message">
+                        <%= message %>
+                    </p>
+                    <a href="/" class="btn btn-primary">Go Home</a>
+                </div>
+
+                <% } else if (stage==='denied' ) { %>
+                    <div class="verify-stage">
+                        <div class="verify-icon verify-icon-denied">🚫</div>
+                        <h1>Access <span class="gradient-text-red">Denied</span></h1>
+                        <p class="verify-message">
+                            <%= message %>
+                        </p>
+                        <div class="verify-denied-info">
+                            <p>The card owner has denied your access request.</p>
+                            <p>This attempt has been logged.</p>
+                        </div>
+                    </div>
+
+                    <% } else if (stage==='expired' ) { %>
+                        <div class="verify-stage">
+                            <div class="verify-icon verify-icon-expired">⏰</div>
+                            <h1>Session <span class="gradient-text">Expired</span></h1>
+                            <p class="verify-message">
+                                <%= message %>
+                            </p>
+                            <a href="/" class="btn btn-primary">Go Home</a>
+                        </div>
+
+                        <% } else if (stage==='otp' ) { %>
+                            <div class="verify-stage">
+                                <div class="verify-icon verify-icon-otp">🔑</div>
+                                <h1>Identity <span class="gradient-text">Verification</span></h1>
+                                <p class="verify-message">
+                                    <%= message %>
+                                </p>
+
+                                <div class="verify-owner-info">
+                                    <div class="owner-avatar">👤</div>
+                                    <p>Requesting access to <strong>
+                                            <%= ownerName %>
+                                        </strong>'s documents</p>
+                                </div>
+
+                                <div class="verify-status-box" id="statusBox">
+                                    <div class="spinner"></div>
+                                    <p id="statusMessage">Waiting for owner approval...</p>
+                                </div>
+
+                                <form action="/verify/otp" method="POST" class="otp-form" id="otpForm">
+                                    <input type="hidden" name="uid" value="<%= uid %>">
+                                    <input type="hidden" name="requestId" value="<%= requestId %>">
+                                    <div class="otp-inputs">
+                                        <input type="text" maxlength="1" class="otp-input" data-index="0" autofocus>
+                                        <input type="text" maxlength="1" class="otp-input" data-index="1">
+                                        <input type="text" maxlength="1" class="otp-input" data-index="2">
+                                        <input type="text" maxlength="1" class="otp-input" data-index="3">
+                                        <input type="text" maxlength="1" class="otp-input" data-index="4">
+                                        <input type="text" maxlength="1" class="otp-input" data-index="5">
+                                    </div>
+                                    <input type="hidden" name="otp" id="otpHidden">
+                                    <button type="submit" class="btn btn-primary btn-block" id="verifyBtn" disabled>
+                                        <span class="btn-icon">🔓</span> Verify OTP
+                                    </button>
+                                </form>
+
+                                <div class="verify-security-info">
+                                    <p>🔐 Your IP and device info have been recorded</p>
+                                    <p>⏱️ OTP expires in 5 minutes</p>
+                                </div>
+                            </div>
+                            <% } %>
+        </div>
+    </section>
+
+    <script src="/js/verify.js"></script>
+    <% if (stage==='otp' ) { %>
+        <script>
+            startStatusPolling('<%= uid %>', '<%= requestId %>');
+        </script>
+        <% } %>
+</body>
+
+</html>

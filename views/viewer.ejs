@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Documents - SecureID</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="viewer-page">
+    <header class="navbar viewer-navbar">
+        <div class="container navbar-inner">
+            <a href="/" class="logo">
+                <span class="logo-icon">🛡️</span>
+                <span class="logo-text">Secure<span class="logo-accent">ID</span></span>
+            </a>
+            <div class="viewer-info">
+                <span class="viewer-user">👤 <%= user.name %> (<%= user.uid %>)</span>
+                <div class="viewer-timer" id="timerDisplay">
+                    <span class="timer-icon">⏱️</span>
+                    <span class="timer-value" id="timerValue">02:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Watermark overlay -->
+    <div class="watermark-overlay" id="watermark">
+        <div class="watermark-text">CONFIDENTIAL • VIEW ONLY • <%= new Date().toISOString() %>
+        </div>
+    </div>
+
+    <section class="viewer-section">
+        <div class="container">
+            <div class="viewer-header">
+                <h1>📄 Documents of <span class="gradient-text">
+                        <%= user.name %>
+                    </span></h1>
+                <p>View-only access • Session expires in <span id="timerText">2 minutes</span></p>
+                <div class="viewer-warning">
+                    <span>⚠️</span>
+                    <p>This is a temporary, view-only session. Documents cannot be downloaded. Screenshots are
+                        discouraged and all access is logged.</p>
+                </div>
+            </div>
+
+            <% if (documents.length===0) { %>
+                <div class="empty-state">
+                    <div class="empty-icon">📂</div>
+                    <h3>No Documents Available</h3>
+                    <p>The card owner has not uploaded any documents.</p>
+                </div>
+                <% } else { %>
+                    <div class="viewer-docs">
+                        <% documents.forEach(doc=> { %>
+                            <div class="viewer-doc-card">
+                                <div class="viewer-doc-header">
+                                    <h3>
+                                        <%= doc.doc_name %>
+                                    </h3>
+                                    <span class="doc-type-badge">
+                                        <%= doc.doc_type %>
+                                    </span>
+                                </div>
+                                <% if (doc.allow_full) { %>
+                                    <div class="viewer-doc-content">
+                                        <% const ext=doc.original_filename.split('.').pop().toLowerCase(); %>
+                                            <% if (['jpg', 'jpeg' , 'png' , 'gif' ].includes(ext)) { %>
+                                                <img src="/verify/doc/<%= token %>/<%= doc.id %>"
+                                                    alt="<%= doc.doc_name %>" class="viewer-doc-image">
+                                                <% } else if (ext==='pdf' ) { %>
+                                                    <iframe
+                                                        src="/verify/doc/<%= token %>/<%= doc.id %>#toolbar=0&navpanes=0"
+                                                        class="viewer-doc-pdf"></iframe>
+                                                    <% } %>
+                                    </div>
+                                    <% } else { %>
+                                        <div class="viewer-doc-restricted">
+                                            <div class="restricted-info">
+                                                <h4>🔒 Selective Disclosure</h4>
+                                                <p>The owner has restricted full document access. Available information:
+                                                </p>
+                                                <ul class="disclosure-list">
+                                                    <% if (doc.allow_name) { %>
+                                                        <li>✅ Name: <strong>
+                                                                <%= user.name %>
+                                                            </strong></li>
+                                                        <% } %>
+                                                            <% if (doc.allow_id_last4) { %>
+                                                                <li>✅ ID (last 4): <strong>••••</strong></li>
+                                                                <% } %>
+                                                                    <% if (doc.allow_dob) { %>
+                                                                        <li>✅ Date of Birth: <strong>Available</strong>
+                                                                        </li>
+                                                                        <% } %>
+                                                                            <% if (doc.allow_photo) { %>
+                                                                                <li>✅ Photo: Available</li>
+                                                                                <% } %>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                            </div>
+                            <% }); %>
+                    </div>
+                    <% } %>
+        </div>
+    </section>
+
+    <script>
+        const expiresAt = <%= expiresAt %>;
+    </script>
+    <script src="/js/viewer.js"></script>
+</body>
+
+</html>

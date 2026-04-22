@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SecureID</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <%- include('partials/header') %>
+
+        <section class="dashboard-section">
+            <div class="container">
+                <div class="dashboard-header">
+                    <div>
+                        <h1>Welcome, <span class="gradient-text">
+                                <%= user.name %>
+                            </span></h1>
+                        <p class="dashboard-uid">Your ID: <code><%= uid %></code></p>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" data-tab="documents">📄 Documents</button>
+                    <button class="tab" data-tab="upload">📤 Upload</button>
+                    <button class="tab" data-tab="requests">
+                        🔔 Access Requests
+                        <span class="tab-badge" id="requestBadge" style="display:none;">0</span>
+                    </button>
+                    <button class="tab" data-tab="logs">📊 Access Logs</button>
+                    <button class="tab" data-tab="card">💳 My Card</button>
+                </div>
+
+                <!-- Documents Tab -->
+                <div class="tab-content active" id="tab-documents">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📄 My Documents</h2>
+                            <span class="badge">
+                                <%= documents.length %> document<%= documents.length !==1 ? 's' : '' %>
+                            </span>
+                        </div>
+                        <% if (documents.length===0) { %>
+                            <div class="empty-state">
+                                <div class="empty-icon">📂</div>
+                                <h3>No Documents Yet</h3>
+                                <p>Upload your first identity document to get started.</p>
+                                <button class="btn btn-primary" onclick="switchTab('upload')">
+                                    <span class="btn-icon">📤</span> Upload Document
+                                </button>
+                            </div>
+                            <% } else { %>
+                                <div class="doc-grid">
+                                    <% documents.forEach(doc=> { %>
+                                        <div class="doc-card">
+                                            <div class="doc-icon">
+                                                <% if (doc.original_filename.match(/\.pdf$/i)) { %>📑<% } else { %>🖼️<%
+                                                            } %>
+                                            </div>
+                                            <div class="doc-info">
+                                                <h4>
+                                                    <%= doc.doc_name %>
+                                                </h4>
+                                                <span class="doc-type-badge">
+                                                    <%= doc.doc_type %>
+                                                </span>
+                                                <p class="doc-meta">
+                                                    <%= doc.original_filename %> • Uploaded <%= new
+                                                            Date(doc.uploaded_at).toLocaleDateString() %>
+                                                </p>
+                                            </div>
+                                            <div class="doc-actions">
+                                                <button class="btn btn-sm btn-outline"
+                                                    onclick="toggleDisclosure(<%= doc.id %>)">⚙️ Disclosure</button>
+                                                <form action="/dashboard/delete-doc/<%= doc.id %>" method="POST"
+                                                    style="display:inline;"
+                                                    onsubmit="return confirm('Delete this document?')">
+                                                    <button type="submit" class="btn btn-sm btn-danger">🗑️</button>
+                                                </form>
+                                            </div>
+                                            <!-- Selective Disclosure Panel -->
+                                            <div class="disclosure-panel" id="disclosure-<%= doc.id %>"
+                                                style="display:none;">
+                                                <form action="/dashboard/update-disclosure/<%= doc.id %>" method="POST"
+                                                    class="disclosure-form">
+                                                    <h5>Selective Disclosure Settings</h5>
+                                                    <p class="disclosure-desc">Control what verifiers can see:</p>
+                                                    <label class="toggle-label">
+                                                        <input type="checkbox" name="allow_name" value="1"
+                                                            <%=doc.allow_name ? 'checked' : '' %>>
+                                                        <span class="toggle-switch"></span>
+                                                        Show Name
+                                                    </label>
+                                                    <label class="toggle-label">
+                                                        <input type="checkbox" name="allow_photo" value="1"
+                                                            <%=doc.allow_photo ? 'checked' : '' %>>
+                                                        <span class="toggle-switch"></span>
+                                                        Show Photo
+                                                    </label>
+                                                    <label class="toggle-label">
+                                                        <input type="checkbox" name="allow_id_last4" value="1"
+                                                            <%=doc.allow_id_last4 ? 'checked' : '' %>>
+                                                        <span class="toggle-switch"></span>
+                                                        Show Last 4 Digits of ID
+                                                    </label>
+                                                    <label class="toggle-label">
+                                                        <input type="checkbox" name="allow_dob" value="1"
+                                                            <%=doc.allow_dob ? 'checked' : '' %>>
+                                                        <span class="toggle-switch"></span>
+                                                        Show Date of Birth
+                                                    </label>
+                                                    <label class="toggle-label">
+                                                        <input type="checkbox" name="allow_full" value="1"
+                                                            <%=doc.allow_full ? 'checked' : '' %>>
+                                                        <span class="toggle-switch"></span>
+                                                        Show Full Document
+                                                    </label>
+                                                    <button type="submit" class="btn btn-primary btn-sm">Save
+                                                        Settings</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <% }); %>
+                                </div>
+                                <% } %>
+                    </div>
+                </div>
+
+                <!-- Upload Tab -->
+                <div class="tab-content" id="tab-upload">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📤 Upload Document</h2>
+                        </div>
+                        <form action="/dashboard/upload" method="POST" enctype="multipart/form-data"
+                            class="upload-form">
+                            <div class="form-group">
+                                <label for="docName">Document Name</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon">📝</span>
+                                    <input type="text" id="docName" name="docName" placeholder="e.g. Aadhaar Card"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="docType">Document Type</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon">📋</span>
+                                    <select id="docType" name="docType" required>
+                                        <option value="">Select type...</option>
+                                        <option value="Aadhaar">Aadhaar Card</option>
+                                        <option value="PAN">PAN Card</option>
+                                        <option value="Passport">Passport</option>
+                                        <option value="Driving License">Driving License</option>
+                                        <option value="Voter ID">Voter ID</option>
+                                        <option value="Certificate">Certificate</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Upload File</label>
+                                <div class="file-upload" id="fileUploadZone">
+                                    <div class="file-upload-icon">📎</div>
+                                    <p>Drag & drop or <span class="file-upload-link">browse</span></p>
+                                    <p class="file-upload-hint">PDF, JPG, PNG — Max 10MB</p>
+                                    <input type="file" id="document" name="document" accept=".pdf,.jpg,.jpeg,.png,.gif"
+                                        required>
+                                    <div class="file-upload-name" id="fileName"></div>
+                                </div>
+                            </div>
+                            <div class="upload-security-note">
+                                <span>🔐</span>
+                                <p>Your document will be encrypted with AES-256 before storage. Only authorized sessions
+                                    can decrypt and view it.</p>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <span class="btn-icon">🔒</span> Encrypt & Upload
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Access Requests Tab -->
+                <div class="tab-content" id="tab-requests">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>🔔 Pending Access Requests</h2>
+                            <button class="btn btn-sm btn-outline" onclick="refreshRequests()">🔄 Refresh</button>
+                        </div>
+                        <div id="requestsList">
+                            <% if (accessRequests.length===0) { %>
+                                <div class="empty-state">
+                                    <div class="empty-icon">✅</div>
+                                    <h3>No Pending Requests</h3>
+                                    <p>When someone scans your QR code, requests will appear here.</p>
+                                </div>
+                                <% } else { %>
+                                    <% accessRequests.forEach(req=> { %>
+                                        <div class="request-card" id="request-<%= req.id %>">
+                                            <div class="request-header">
+                                                <span class="request-status status-pending">⏳ Pending</span>
+                                                <span class="request-time">
+                                                    <%= new Date(req.created_at).toLocaleString() %>
+                                                </span>
+                                            </div>
+                                            <div class="request-details">
+                                                <p><strong>IP Address:</strong>
+                                                    <%= req.requester_ip %>
+                                                </p>
+                                                <p><strong>Device:</strong>
+                                                    <%= req.requester_device ? req.requester_device.substring(0, 60)
+                                                        + '...' : 'Unknown' %>
+                                                </p>
+                                                <p><strong>OTP:</strong> <code class="otp-display"><%= req.otp %></code>
+                                                </p>
+                                            </div>
+                                            <div class="request-actions">
+                                                <button class="btn btn-success btn-sm"
+                                                    onclick="approveRequest(<%= req.id %>)">
+                                                    ✅ Approve
+                                                </button>
+                                                <button class="btn btn-danger btn-sm"
+                                                    onclick="denyRequest(<%= req.id %>)">
+                                                    ❌ Deny
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <% }); %>
+                                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Access Logs Tab -->
+                <div class="tab-content" id="tab-logs">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📊 Access Logs</h2>
+                            <button class="btn btn-sm btn-outline" onclick="refreshLogs()">🔄 Refresh</button>
+                        </div>
+                        <div id="logsList">
+                            <% if (accessLogs.length===0) { %>
+                                <div class="empty-state">
+                                    <div class="empty-icon">📊</div>
+                                    <h3>No Logs Yet</h3>
+                                    <p>Access attempts will be logged here.</p>
+                                </div>
+                                <% } else { %>
+                                    <div class="logs-table-wrap">
+                                        <table class="logs-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Time</th>
+                                                    <th>Action</th>
+                                                    <th>Status</th>
+                                                    <th>IP</th>
+                                                    <th>Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% accessLogs.forEach(log=> { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= new Date(log.created_at).toLocaleString() %>
+                                                        </td>
+                                                        <td><span class="action-badge">
+                                                                <%= log.action %>
+                                                            </span></td>
+                                                        <td>
+                                                            <span class="status-badge status-<%= log.status %>">
+                                                                <%= log.status %>
+                                                            </span>
+                                                        </td>
+                                                        <td><code><%= log.requester_ip || 'N/A' %></code></td>
+                                                        <td class="log-details">
+                                                            <%= log.details || '—' %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Card Tab -->
+                <div class="tab-content" id="tab-card">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>💳 My Identity Card</h2>
+                        </div>
+                        <div class="id-card-preview">
+                            <div class="id-card">
+                                <div class="id-card-header">
+                                    <div class="id-card-logo">🛡️</div>
+                                    <div>
+                                        <div class="id-card-title">Smart Secure Digital ID</div>
+                                        <div class="id-card-subtitle">Consent-Controlled Access</div>
+                                    </div>
+                                </div>
+                                <div class="id-card-body">
+                                    <div class="id-card-info">
+                                        <div class="id-card-name">
+                                            <%= user.name %>
+                                        </div>
+                                        <div class="id-card-uid">UID: <%= uid %>
+                                        </div>
+                                        <div class="id-card-email">
+                                            <%= user.email %>
+                                        </div>
+                                    </div>
+                                    <div class="id-card-qr" id="qrContainer">
+                                        <div class="qr-loading">Loading QR…</div>
+                                    </div>
+                                </div>
+                                <div class="id-card-footer">
+                                    <p>Scan QR to verify • Access requires owner approval</p>
+                                </div>
+                            </div>
+                            <div class="id-card-actions">
+                                <p class="qr-url" id="qrUrl"></p>
+                                <button class="btn btn-primary" onclick="downloadCard()">
+                                    <span class="btn-icon">💾</span> Download Card Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <script src="/js/dashboard.js"></script>
+</body>
+
+</html>

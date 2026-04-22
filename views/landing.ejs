@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Secure Digital Identity Card - QR-Based Consent-Controlled Document Access System">
+  <title>SecureID - Smart Digital Identity Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+    </div>
+    <div class="container hero-content">
+      <div class="hero-badge">🔐 Next-Gen Identity Protection</div>
+      <h1>Your Identity.<br><span class="gradient-text">Your Control.</span></h1>
+      <p class="hero-subtitle">
+        Share identity documents securely with QR-based consent. 
+        Time-limited access, OTP verification, and full audit trails — 
+        you decide who sees what and for how long.
+      </p>
+      <div class="hero-actions">
+        <a href="/auth/register" class="btn btn-primary btn-lg">
+          <span class="btn-icon">🚀</span> Get Started Free
+        </a>
+        <a href="#how-it-works" class="btn btn-outline btn-lg">
+          <span class="btn-icon">▶</span> How It Works
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-value">3-Layer</div>
+          <div class="stat-label">Authentication</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">2 Min</div>
+          <div class="stat-label">Auto Expiry</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">AES-256</div>
+          <div class="stat-label">Encryption</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">100%</div>
+          <div class="stat-label">Owner Control</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem Section -->
+  <section class="section" id="problem">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">The Problem</span>
+        <h2>Your Documents Are <span class="gradient-text">Exposed</span></h2>
+        <p>Every day, millions of identity documents are shared without control</p>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div class="problem-icon">📋</div>
+          <h3>Photocopied Without Control</h3>
+          <p>Once you hand over a photocopy, you lose all control over how it's used or who sees it.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">💬</div>
+          <h3>Shared on WhatsApp</h3>
+          <p>Documents sent via messaging apps can be forwarded, saved, and leaked endlessly.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">🕵️</div>
+          <h3>No Audit Trail</h3>
+          <p>There's no way to know who accessed your documents, when, or how many times.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">⏰</div>
+          <h3>No Expiry</h3>
+          <p>Shared copies live forever. There's no mechanism to revoke access after sharing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section section-dark" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">How It Works</span>
+        <h2>Simple. Secure. <span class="gradient-text">Smart.</span></h2>
+        <p>Three steps to controlled document sharing</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-icon">📱</div>
+          <h3>QR Code Scanned</h3>
+          <p>A verifier scans your physical card's QR code. The system records their IP, device, and timestamp.</p>
+          <div class="step-detail">No documents are on the card — just a secure reference link.</div>
+        </div>
+        <div class="step-connector">
+          <div class="connector-line"></div>
+          <div class="connector-dot"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-icon">🔑</div>
+          <h3>OTP + Owner Approval</h3>
+          <p>You receive an instant notification with OTP. You see who's requesting and can Approve or Deny.</p>
+          <div class="step-detail">No silent access is ever possible.</div>
+        </div>
+        <div class="step-connector">
+          <div class="connector-line"></div>
+          <div class="connector-dot"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-icon">👁️</div>
+          <h3>Temporary View Access</h3>
+          <p>Approved verifiers get a 2-minute view-only session with watermarked documents. Then access expires.</p>
+          <div class="step-detail">No downloads. No permanent copies. Full audit trail.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Security Features</span>
+        <h2>Enterprise-Grade <span class="gradient-text">Protection</span></h2>
+        <p>Built with security at every layer</p>
+      </div>
+      <div class="features-bento">
+        <div class="feature-card feature-large">
+          <div class="feature-glow"></div>
+          <div class="feature-icon-wrap"><span>🔐</span></div>
+          <h3>Multi-Factor Authentication</h3>
+          <p>Three-layer validation: QR possession + OTP verification + Owner approval. All three required for access.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-glow"></div>
+          <div class="feature-icon-wrap"><span>⏱️</span></div>
+          <h3>Dynamic Session Tokens</h3>
+          <p>Randomly generated, auto-expiring, non-reusable tokens prevent replay attacks.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-glow"></div>
+          <div class="feature-icon-wrap"><span>🛡️</span></div>
+          <h3>AES-256 Encryption</h3>
+          <p>Documents encrypted at rest. Decrypted only during authorized sessions.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-glow"></div>
+          <div class="feature-icon-wrap"><span>📊</span></div>
+          <h3>Full Audit Logs</h3>
+          <p>Every access attempt is logged with IP, timestamp, status, and duration.</p>
+        </div>
+        <div class="feature-card feature-large">
+          <div class="feature-glow"></div>
+          <div class="feature-icon-wrap"><span>🎯</span></div>
+          <h3>Selective Disclosure</h3>
+          <p>Choose exactly what to share — name only, last 4 digits of ID, date of birth. Minimize unnecessary exposure intelligently.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section-cta">
+    <div class="container">
+      <div class="cta-card">
+        <div class="cta-glow"></div>
+        <h2>Take Control of Your <span class="gradient-text">Identity</span></h2>
+        <p>Join the future of secure document sharing. Your documents, your rules.</p>
+        <a href="/auth/register" class="btn btn-primary btn-lg">
+          <span class="btn-icon">🔐</span> Create Your Secure ID
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="logo">
+            <span class="logo-icon">🛡️</span>
+            <span class="logo-text">Secure<span class="logo-accent">ID</span></span>
+          </div>
+          <p>Smart Secure Digital Identity Card System</p>
+        </div>
+        <div class="footer-links">
+          <a href="#how-it-works">How It Works</a>
+          <a href="#features">Features</a>
+          <a href="/auth/login">Login</a>
+          <a href="/auth/register">Register</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 SecureID. Built with 🔐 for privacy-first identity management.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
