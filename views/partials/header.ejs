@@ -1,16 +1,13 @@
 <header class="navbar">
   <div class="container navbar-inner">
     <a href="/" class="logo">
-      <span class="logo-icon">🛡️</span>
-      <span class="logo-text">Secure<span class="logo-accent">ID</span></span>
+      <span class="logo-text">SATARK</span>
     </a>
     <nav class="nav-links">
       <% if (user) { %>
+        <span class="system-pulse" id="systemPulse" title="System polling active"></span>
         <a href="/dashboard" class="nav-link">Dashboard</a>
-        <span class="nav-user">
-          <span class="nav-user-icon">👤</span>
-          <%= user.name %>
-        </span>
+        <span class="nav-user"><%= user.name %></span>
         <a href="/auth/logout" class="btn btn-outline btn-sm">Logout</a>
       <% } else { %>
         <a href="/#how-it-works" class="nav-link">How It Works</a>
